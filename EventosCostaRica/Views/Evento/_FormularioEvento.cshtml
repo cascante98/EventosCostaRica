@@ -1,0 +1,81 @@
+@model EventoDto
+@* Un solo modal para crear y editar. Los atributos data-val los genera Razor a partir de las Data Annotations
+   del DTO, y jQuery Validation los valida en el navegador antes de enviar a la API *@
+<div class="modal fade" id="modalEvento" tabindex="-1" aria-labelledby="modalEventoTitulo" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <form id="formEvento" novalidate>
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalEventoTitulo"><i class="bi bi-calendar-plus"></i> <span>Nuevo evento</span></h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <input asp-for="Id" type="hidden" />
+                    <div class="row g-3">
+                        <div class="col-md-8">
+                            <label asp-for="Nombre" class="form-label"></label>
+                            <input asp-for="Nombre" class="form-control" />
+                            <span asp-validation-for="Nombre" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="Categoria" class="form-label"></label>
+                            <select asp-for="Categoria" class="form-select" asp-items="@(new SelectList(Categoria.Todas))">
+                                <option value="">Seleccione...</option>
+                            </select>
+                            <span asp-validation-for="Categoria" class="text-danger small"></span>
+                        </div>
+                        <div class="col-12">
+                            <label asp-for="Descripcion" class="form-label"></label>
+                            <textarea asp-for="Descripcion" class="form-control" rows="3"></textarea>
+                            <span asp-validation-for="Descripcion" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-7">
+                            <label asp-for="Lugar" class="form-label"></label>
+                            <input asp-for="Lugar" class="form-control" />
+                            <span asp-validation-for="Lugar" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-5">
+                            <label asp-for="FechaEvento" class="form-label"></label>
+                            <input asp-for="FechaEvento" type="datetime-local" class="form-control" />
+                            <span asp-validation-for="FechaEvento" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="Precio" class="form-label"></label>
+                            <input asp-for="Precio" type="number" min="0" step="1" class="form-control" />
+                            <span asp-validation-for="Precio" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="Filas" class="form-label"></label>
+                            <input asp-for="Filas" type="number" min="1" max="@Evento.MaximoFilas" class="form-control" />
+                            <span asp-validation-for="Filas" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="AsientosPorFila" class="form-label"></label>
+                            <input asp-for="AsientosPorFila" type="number" min="1" max="@Evento.MaximoAsientosPorFila" class="form-control" />
+                            <span asp-validation-for="AsientosPorFila" class="text-danger small"></span>
+                        </div>
+                        <div class="col-12">
+                            <div class="form-text" id="txtAforo"></div>
+                        </div>
+                        <div class="col-12">
+                            <label for="inputImagenes" class="form-label">Imágenes del evento</label>
+                            <input type="file" id="inputImagenes" class="form-control" accept="image/jpeg,image/png,image/webp,image/gif,image/svg+xml" multiple />
+                            <div class="form-text" id="ayudaImagenes">Seleccione entre @ImagenEvento.MinimoPorEvento y @ImagenEvento.MaximoPorEvento imágenes (máximo 2 MB cada una). La primera es la portada. Se guardan en la base de datos.</div>
+                            <div id="vistaImagenes" class="vista-imagenes mt-2"></div>
+                        </div>
+                        <div class="col-12">
+                            <div class="form-check form-switch">
+                                <input asp-for="Activo" class="form-check-input" role="switch" />
+                                <label asp-for="Activo" class="form-check-label">Activo (visible en la cartelera)</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary" id="btnGuardarEvento"><i class="bi bi-check2"></i> Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

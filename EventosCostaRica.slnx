@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path="readme.md" />
+  </Folder>
+  <Folder Name="/Pruebas/">
+    <Project Path="EventosCostaRica.test/EventosCostaRica.test.csproj" />
+  </Folder>
+  <Project Path="EventosCostaRica.API/EventosCostaRica.API.csproj" />
+  <Project Path="EventosCostaRica.Application/EventosCostaRica.Application.csproj" />
+  <Project Path="EventosCostaRica.Domain/EventosCostaRica.Domain.csproj" />
+  <Project Path="EventosCostaRica.Infrastructure/EventosCostaRica.Infrastructure.csproj" />
+  <Project Path="EventosCostaRica/EventosCostaRica.csproj" />
+</Solution>

@@ -1,0 +1,50 @@
+@{
+    ViewData["Title"] = "Dashboard";
+}
+<div class="page-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <div>
+        <h1 class="page-title"><span class="icono-chip"><i class="bi bi-speedometer2"></i></span> Panel de administración</h1>
+        <p class="text-muted mb-0">Estadísticas cargadas de forma asíncrona desde la Web API interna.</p>
+    </div>
+    <button type="button" class="btn btn-outline-primary" id="btnActualizar"><i class="bi bi-arrow-clockwise"></i> Actualizar</button>
+</div>
+
+<div id="tarjetasDashboard" class="mini-stats">
+    @for (var i = 0; i < 4; i++)
+    {
+        <div class="mini-stat placeholder-glow"><span class="placeholder col-12 rounded" style="height:2.8rem"></span></div>
+    }
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-7">
+        <div class="card p-4 h-100">
+            <h2 class="h6 fw-bold"><i class="bi bi-graph-up-arrow text-primary"></i> Entradas vendidas en la última semana</h2>
+            <div class="grafico-contenedor">
+                <div class="grafico-cargando"><div class="spinner-border text-primary" role="status"></div></div>
+                <canvas id="graficoVentas"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card p-4 h-100">
+            <h2 class="h6 fw-bold"><i class="bi bi-cash-coin text-primary"></i> Ingresos por evento</h2>
+            <div class="grafico-contenedor">
+                <div class="grafico-cargando"><div class="spinner-border text-primary" role="status"></div></div>
+                <canvas id="graficoIngresos"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card p-4">
+    <h2 class="h6 fw-bold"><i class="bi bi-lightning-charge-fill text-warning"></i> Eventos próximos a agotarse (20% del aforo o menos)</h2>
+    <div id="tablaBajoAforo" class="mt-2">
+        <div class="text-center py-3"><div class="spinner-border spinner-border-sm text-primary" role="status"></div></div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="~/js/dashboard.js" asp-append-version="true"></script>
+}

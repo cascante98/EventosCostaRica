@@ -1,0 +1,20 @@
+@{
+    ViewData["Title"] = "Moderar reseñas";
+}
+<div class="page-header">
+    <h1 class="page-title"><span class="icono-chip"><i class="bi bi-chat-square-quote-fill"></i></span> Moderar reseñas</h1>
+    <p class="text-muted mb-0">Las reseñas solo son visibles en la cartelera cuando se aprueban.</p>
+</div>
+
+<ul class="nav nav-pills filtro-resenas mb-4" id="filtroResenas">
+    <li class="nav-item"><button type="button" class="nav-link active" data-estado="Pendiente"><i class="bi bi-hourglass-split"></i> Pendientes <span class="badge bg-warning text-dark ms-1" id="contadorPendientes"></span></button></li>
+    <li class="nav-item"><button type="button" class="nav-link" data-estado="Aprobada"><i class="bi bi-check-circle"></i> Aprobadas</button></li>
+    <li class="nav-item"><button type="button" class="nav-link" data-estado="Rechazada"><i class="bi bi-x-circle"></i> Rechazadas</button></li>
+    <li class="nav-item"><button type="button" class="nav-link" data-estado=""><i class="bi bi-list-ul"></i> Todas</button></li>
+</ul>
+
+<div id="listaResenas" class="row g-3"></div>
+
+@section Scripts {
+    <script src="~/js/moderacion.js" asp-append-version="true"></script>
+}

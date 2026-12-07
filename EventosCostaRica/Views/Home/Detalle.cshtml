@@ -1,0 +1,156 @@
+@model DetalleEventoViewModel
+@{
+    var evento = Model.Evento;
+    ViewData["Title"] = evento.Nombre;
+    var cultura = new System.Globalization.CultureInfo("es-CR");
+    var porcentaje = evento.Aforo == 0 ? 0 : evento.EntradasVendidas * 100 / evento.Aforo;
+    var autenticado = User.Identity?.IsAuthenticated == true;
+    var esAsociado = User.IsInRole(Rol.Asociado);
+    var esAdmin = User.IsInRole(Rol.Administrador);
+}
+<a asp-action="Index" class="btn btn-link px-0 mb-3"><i class="bi bi-arrow-left-circle-fill"></i> Volver a la cartelera</a>
+
+<div class="card detalle-card">
+    <div class="detalle-hero">
+        @* Galeria de imagenes del evento (guardadas en la BD) con el Carousel de Bootstrap *@
+        <div id="galeriaEvento" class="carousel slide" data-bs-ride="carousel">
+            <div class="carousel-indicators">
+                @for (var i = 0; i < evento.ImagenesIds.Count; i++)
+                {
+                    <button type="button" data-bs-target="#galeriaEvento" data-bs-slide-to="@i" class="@(i == 0 ? "active" : "")" aria-label="Imagen @(i + 1)"></button>
+                }
+            </div>
+            <div class="carousel-inner">
+                @if (evento.ImagenesIds.Count == 0)
+                {
+                    <div class="carousel-item active"><partial name="_Imagen" model='((int?)null, evento.Nombre, "evento-banner")' /></div>
+                }
+                @for (var i = 0; i < evento.ImagenesIds.Count; i++)
+                {
+                    <div class="carousel-item @(i == 0 ? "active" : "")">
+                        <partial name="_Imagen" model='((int?)evento.ImagenesIds[i], $"{evento.Nombre} - imagen {i + 1}", "evento-banner d-block w-100")' />
+                    </div>
+                }
+            </div>
+            @if (evento.ImagenesIds.Count > 1)
+            {
+                <button class="carousel-control-prev" type="button" data-bs-target="#galeriaEvento" data-bs-slide="prev"><span class="carousel-control-prev-icon" aria-hidden="true"></span><span class="visually-hidden">Anterior</span></button>
+                <button class="carousel-control-next" type="button" data-bs-target="#galeriaEvento" data-bs-slide="next"><span class="carousel-control-next-icon" aria-hidden="true"></span><span class="visually-hidden">Siguiente</span></button>
+            }
+        </div>
+        <div class="detalle-titulo">
+            <span class="badge categoria-badge fs-6">@evento.Categoria</span>
+            @if (!evento.Activo)
+            {
+                <span class="badge bg-secondary fs-6"><i class="bi bi-eye-slash-fill"></i> Inactivo</span>
+            }
+            else if (evento.EstaAgotado)
+            {
+                <span class="badge bg-danger fs-6"><i class="bi bi-x-circle-fill"></i> Agotado</span>
+            }
+            else if (evento.BajoAforo)
+            {
+                <span class="badge bg-warning text-dark fs-6"><i class="bi bi-lightning-charge-fill"></i> ¡Últimas entradas!</span>
+            }
+            <h1>@evento.Nombre</h1>
+            <span class="small opacity-75">Código @evento.Codigo</span>
+        </div>
+    </div>
+    <div class="card-body p-4 p-lg-5">
+        <p class="lead mb-4"><i class="bi bi-quote text-primary"></i> @evento.Descripcion</p>
+        <div class="row g-3 mb-4">
+            <div class="col-sm-6 col-lg-3"><div class="dato"><div class="dato-icono i-azul"><i class="bi bi-calendar-event-fill"></i></div><div><span>Fecha</span><strong>@evento.FechaEvento.ToString("dd MMM yyyy", cultura)</strong></div></div></div>
+            <div class="col-sm-6 col-lg-3"><div class="dato"><div class="dato-icono i-celeste"><i class="bi bi-clock-fill"></i></div><div><span>Hora</span><strong>@evento.FechaEvento.ToString("hh:mm tt", cultura)</strong></div></div></div>
+            <div class="col-sm-6 col-lg-3"><div class="dato"><div class="dato-icono i-cielo"><i class="bi bi-geo-alt-fill"></i></div><div><span>Lugar</span><strong>@evento.Lugar</strong></div></div></div>
+            <div class="col-sm-6 col-lg-3"><div class="dato"><div class="dato-icono i-hielo"><i class="bi bi-cash-coin"></i></div><div><span>Precio por entrada</span><strong>₡@evento.Precio.ToString("N0", cultura)</strong></div></div></div>
+        </div>
+
+        <div class="dato mb-4">
+            <div class="dato-icono i-turquesa"><i class="bi bi-people-fill"></i></div>
+            <div class="flex-grow-1">
+                <div class="d-flex justify-content-between flex-wrap gap-2"><span>Aforo total: @evento.Aforo personas (@evento.Filas filas × @evento.AsientosPorFila asientos)</span><span><strong>@evento.EntradasDisponibles</strong> entradas disponibles</span></div>
+                <div class="ocupacion mt-2"><div style="width:@porcentaje%"></div></div>
+            </div>
+        </div>
+
+        @if (evento.YaOcurrio)
+        {
+            <div class="alert alert-secondary mb-0"><i class="bi bi-hourglass-bottom"></i> Este evento ya se realizó.</div>
+        }
+        else if (evento.EstaAgotado)
+        {
+            <div class="alert alert-danger mb-0"><i class="bi bi-emoji-frown-fill"></i> Este evento está agotado.</div>
+        }
+        else if (esAsociado)
+        {
+            <a asp-controller="Compra" asp-action="Asientos" asp-route-id="@evento.Id" class="btn btn-primary btn-lg px-5">
+                <i class="bi bi-grid-3x3-gap-fill"></i> Elegir asientos
+            </a>
+        }
+        else if (esAdmin)
+        {
+            <div class="alert alert-info d-flex flex-wrap align-items-center justify-content-between gap-2 mb-0">
+                <span><i class="bi bi-info-circle-fill"></i> El administrador gestiona los eventos pero no compra entradas.</span>
+                <a asp-controller="Compra" asp-action="Asientos" asp-route-id="@evento.Id" class="btn btn-outline-primary btn-sm"><i class="bi bi-grid-3x3-gap"></i> Ver ocupación de asientos</a>
+            </div>
+        }
+        else if (!autenticado)
+        {
+            @* Usuario no registrado: puede ver el mapa y elegir asientos; para comprar se le pide iniciar sesion *@
+            <div class="d-flex flex-wrap align-items-center gap-3">
+                <a asp-controller="Compra" asp-action="Asientos" asp-route-id="@evento.Id" class="btn btn-primary btn-lg px-5">
+                    <i class="bi bi-grid-3x3-gap-fill"></i> Elegir asientos
+                </a>
+                <span class="text-muted small"><i class="bi bi-lock-fill"></i> Para comprar deberá iniciar sesión o registrarse como asociado.</span>
+            </div>
+        }
+    </div>
+</div>
+
+@* ===== Resennas: solo se muestran las aprobadas por el Administrador ===== *@
+<div class="card p-4 p-lg-5 mt-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h2 class="h4 fw-bold mb-0"><i class="bi bi-chat-square-quote-fill text-primary"></i> Reseñas de asistentes</h2>
+        @if (Model.Resenas.Count > 0)
+        {
+            <span class="estrellas fs-5">@Html.Raw(string.Concat(Enumerable.Range(1, 5).Select(i => i <= Math.Round(Model.PromedioCalificacion) ? "<i class='bi bi-star-fill'></i>" : "<i class='bi bi-star'></i>")))
+                <span class="text-muted fs-6 ms-1">@Model.PromedioCalificacion.ToString("0.0", cultura) (@Model.Resenas.Count)</span></span>
+        }
+    </div>
+
+    @if (esAsociado)
+    {
+        @* El formulario solo aparece si la API confirma que el asociado asistio y aun no opino *@
+        <div id="zonaResena" data-evento="@evento.Id" class="mb-4">
+            <div class="text-muted small"><span class="spinner-border spinner-border-sm"></span> Verificando si puede dejar una reseña...</div>
+        </div>
+    }
+
+    @if (Model.Resenas.Count == 0)
+    {
+        <p class="text-muted mb-0">Todavía no hay reseñas publicadas para este evento.</p>
+    }
+    else
+    {
+        <div class="d-flex flex-column gap-3">
+            @foreach (var resena in Model.Resenas)
+            {
+                <div class="resena">
+                    <div class="d-flex justify-content-between flex-wrap gap-2">
+                        <strong><span class="avatar me-1">@resena.NombreUsuario.Substring(0, 1)</span> @resena.NombreUsuario</strong>
+                        <span class="text-muted small">@resena.Fecha.ToString("dd MMM yyyy", cultura)</span>
+                    </div>
+                    <div class="estrellas my-1">@Html.Raw(string.Concat(Enumerable.Range(1, 5).Select(i => i <= resena.Calificacion ? "<i class='bi bi-star-fill'></i>" : "<i class='bi bi-star'></i>")))</div>
+                    <p class="mb-0">@resena.Comentario</p>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@section Scripts {
+    @if (esAsociado)
+    {
+        <script src="~/js/detalle.js" asp-append-version="true"></script>
+    }
+}

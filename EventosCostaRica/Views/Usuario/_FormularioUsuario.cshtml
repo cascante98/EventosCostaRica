@@ -1,0 +1,50 @@
+@model UsuarioDto
+<div class="modal fade" id="modalUsuario" tabindex="-1" aria-labelledby="modalUsuarioTitulo" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form id="formUsuario" novalidate>
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalUsuarioTitulo"><i class="bi bi-person-plus"></i> <span>Nuevo usuario</span></h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <input asp-for="Id" type="hidden" />
+                    <div class="mb-3">
+                        <label asp-for="NombreCompleto" class="form-label"></label>
+                        <input asp-for="NombreCompleto" class="form-control" />
+                        <span asp-validation-for="NombreCompleto" class="text-danger small"></span>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label asp-for="NombreUsuario" class="form-label"></label>
+                            <input asp-for="NombreUsuario" class="form-control" autocomplete="off" />
+                            <span asp-validation-for="NombreUsuario" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Rol" class="form-label"></label>
+                            <select asp-for="Rol" class="form-select" asp-items="@(new SelectList(Rol.Todos))"></select>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="Correo" class="form-label"></label>
+                        <input asp-for="Correo" type="email" class="form-control" />
+                        <span asp-validation-for="Correo" class="text-danger small"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="Contrasenna" class="form-label"></label>
+                        <input asp-for="Contrasenna" class="form-control" autocomplete="new-password" />
+                        <div class="form-text" id="ayudaContrasenna"></div>
+                    </div>
+                    <div class="form-check form-switch">
+                        <input asp-for="Activo" class="form-check-input" role="switch" />
+                        <label asp-for="Activo" class="form-check-label">Activo (puede iniciar sesión)</label>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary" id="btnGuardarUsuario"><i class="bi bi-check2"></i> Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,95 @@
+@model MapaAsientosDto
+@{
+    ViewData["Title"] = "Elegir asientos";
+    var evento = Model.Evento;
+    var cultura = new System.Globalization.CultureInfo("es-CR");
+    var autenticado = User.Identity?.IsAuthenticated == true;
+    var esAsociado = User.IsInRole(Rol.Asociado);
+    var esAdmin = User.IsInRole(Rol.Administrador);
+    var urlAsientos = Url.Action("Asientos", "Compra", new { id = evento.Id });
+}
+<a asp-controller="Home" asp-action="Detalle" asp-route-id="@evento.Id" class="btn btn-link px-0 mb-3"><i class="bi bi-arrow-left-circle-fill"></i> Volver al detalle</a>
+
+<div class="page-header">
+    <h1 class="page-title"><span class="icono-chip"><i class="bi bi-grid-3x3-gap-fill"></i></span> @evento.Nombre</h1>
+    <div class="d-flex flex-wrap gap-3 mt-2">
+        <span class="info-linea mb-0"><i class="bi bi-calendar-event-fill"></i> @evento.FechaEvento.ToString("dd MMM yyyy, hh:mm tt", cultura)</span>
+        <span class="info-linea mb-0"><i class="bi bi-geo-alt-fill"></i> @evento.Lugar</span>
+        <span class="info-linea mb-0"><i class="bi bi-tag-fill"></i> ₡@evento.Precio.ToString("N0", cultura) por entrada</span>
+        <span class="info-linea mb-0"><i class="bi bi-people-fill"></i> @evento.EntradasDisponibles entradas disponibles</span>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card p-4">
+            <div class="escenario"><i class="bi bi-music-note-beamed"></i> ESCENARIO</div>
+            <div class="mapa-scroll">
+                <div id="mapaAsientos" class="mapa-asientos" data-evento="@evento.Id" data-precio="@evento.Precio.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                     data-modo="@(esAsociado ? "asociado" : esAdmin ? "admin" : "visitante")"
+                     data-login="@Url.Action("Login", "Cuenta", new { returnUrl = urlAsientos })">
+                    @foreach (var fila in Model.Filas)
+                    {
+                        <div class="fila-asientos">
+                            <span class="etiqueta-fila">@fila[0].Codigo[0]</span>
+                            @foreach (var asiento in fila)
+                            {
+                                var clase = asiento.Ocupado ? "ocupado" : asiento.EnCarrito ? "en-carrito" : "";
+                                <button type="button" class="asiento @clase" data-codigo="@asiento.Codigo"
+                                        title="Asiento @asiento.Codigo@(asiento.EnCarrito ? " (en su carrito)" : "")" disabled="@(asiento.Ocupado || asiento.EnCarrito)">@asiento.Numero</button>
+                            }
+                            <span class="etiqueta-fila">@fila[0].Codigo[0]</span>
+                        </div>
+                    }
+                </div>
+            </div>
+            <div class="leyenda mt-4">
+                <span><i class="asiento muestra"></i> Disponible</span>
+                <span><i class="asiento muestra seleccionado"></i> Seleccionado</span>
+                <span><i class="asiento muestra en-carrito"></i> En su carrito</span>
+                <span><i class="asiento muestra ocupado"></i> Vendido</span>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card resumen-compra">
+            <div class="resumen-cabecera">
+                <h2 class="h5 mb-0"><i class="bi bi-cart-plus-fill"></i> Agregar al carrito</h2>
+            </div>
+            <div class="p-4">
+                <div class="resumen-fila"><span><i class="bi bi-ticket-fill"></i> Asientos</span><div id="txtAsientos" class="chips-asientos text-muted">Ninguno</div></div>
+                <div class="resumen-fila"><span><i class="bi bi-hash"></i> Cantidad</span><strong id="txtCantidad">0</strong></div>
+                <div class="resumen-fila border-0"><span><i class="bi bi-cash-stack"></i> Subtotal</span><strong id="txtTotal" class="resumen-total">₡0</strong></div>
+                <p class="small text-muted my-3">
+                    <i class="bi bi-info-circle-fill text-primary"></i> Máximo @CarritoItem.MaximoAsientosPorEvento asientos por evento.
+                    Agregar al carrito no reserva el asiento: la disponibilidad se confirma al pagar.
+                </p>
+                @if (esAdmin)
+                {
+                    <div class="alert alert-info small mb-0"><i class="bi bi-info-circle-fill"></i> Vista de ocupación. El administrador no compra entradas.</div>
+                }
+                else
+                {
+                    <button type="button" id="btnAgregar" class="btn btn-primary btn-lg w-100" disabled>
+                        <i class="bi bi-cart-plus-fill"></i> Agregar al carrito
+                    </button>
+                    @if (esAsociado)
+                    {
+                        <a asp-action="Carrito" class="btn btn-outline-primary w-100 mt-2"><i class="bi bi-cart3"></i> Ir al carrito</a>
+                    }
+                    else
+                    {
+                        <p class="small text-muted text-center mt-2 mb-0">
+                            <i class="bi bi-lock-fill"></i> Al agregar se le pedirá iniciar sesión.
+                            ¿No tiene cuenta? <a asp-controller="Cuenta" asp-action="Registro" asp-route-returnUrl="@urlAsientos" class="btn-guardar-seleccion">Regístrese</a>
+                        </p>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/asientos.js" asp-append-version="true"></script>
+}

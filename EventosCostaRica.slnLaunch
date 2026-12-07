@@ -1,0 +1,17 @@
+[
+  {
+    "Name": "Web + API",
+    "Projects": [
+      {
+        "Path": "EventosCostaRica.API\\EventosCostaRica.API.csproj",
+        "Action": "Start",
+        "DebugTarget": "https"
+      },
+      {
+        "Path": "EventosCostaRica\\EventosCostaRica.csproj",
+        "Action": "Start",
+        "DebugTarget": "https"
+      }
+    ]
+  }
+]

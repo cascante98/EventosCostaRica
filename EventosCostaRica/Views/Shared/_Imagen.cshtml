@@ -1,0 +1,14 @@
+@model (int? IdImagen, string Alt, string Clase)
+@inject IConfiguration Configuracion
+@{
+    var urlApi = (Configuracion["Api:UrlBase"] ?? "https://localhost:7090/").TrimEnd('/');
+}
+@* Las imagenes estan guardadas en la BD y se sirven desde la Web API (GET /api/eventos/imagenes/{id}) *@
+@if (Model.IdImagen is int id)
+{
+    <img src="@urlApi/api/eventos/imagenes/@id" alt="@Model.Alt" class="@Model.Clase" loading="lazy" data-banner />
+}
+else
+{
+    <div class="@Model.Clase banner-vacio"><i class="bi bi-stars"></i></div>
+}

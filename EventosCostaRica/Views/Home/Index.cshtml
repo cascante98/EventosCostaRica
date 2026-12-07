@@ -1,0 +1,90 @@
+@model List<EventoDto>
+@{
+    ViewData["Title"] = "Cartelera";
+    var cultura = new System.Globalization.CultureInfo("es-CR");
+    var categoriaActual = ViewBag.Categoria as string;
+    var autenticado = User.Identity?.IsAuthenticated == true;
+    var nombre = User.FindFirst("NombreCompleto")?.Value;
+}
+<section class="hero">
+    <i class="bi bi-ticket-perforated hero-icono"></i>
+    @if (autenticado)
+    {
+        <span class="badge bg-light text-dark mb-2"><i class="bi bi-stars text-info"></i> Hola, @nombre</span>
+    }
+    <h1>Cartelera de eventos</h1>
+    <p>Conciertos, talleres, charlas, teatro y mucho más para nuestra comunidad de asociados.</p>
+    @if (!autenticado)
+    {
+        <div class="d-flex flex-wrap gap-2 mt-3">
+            <a asp-controller="Cuenta" asp-action="Registro" class="btn btn-light fw-semibold"><i class="bi bi-person-plus-fill"></i> Crear mi cuenta</a>
+            <a asp-controller="Cuenta" asp-action="Login" class="btn btn-outline-light"><i class="bi bi-box-arrow-in-right"></i> Ya tengo cuenta</a>
+        </div>
+    }
+    <div class="estadisticas">
+        <div class="estadistica"><i class="bi bi-calendar-event-fill"></i><div><strong>@Model.Count</strong><span>Eventos en cartelera</span></div></div>
+        <div class="estadistica"><i class="bi bi-person-check-fill"></i><div><strong>@Model.Sum(e => e.EntradasDisponibles)</strong><span>Entradas disponibles</span></div></div>
+        <div class="estadistica"><i class="bi bi-geo-alt-fill"></i><div><strong>@Model.Select(e => e.Lugar).Distinct().Count()</strong><span>Lugares</span></div></div>
+    </div>
+</section>
+
+@* Filtro por categoria *@
+<div class="filtro-categorias mb-4">
+    <a asp-action="Index" class="btn btn-sm @(categoriaActual is null ? "btn-primary" : "btn-outline-primary")">Todas</a>
+    @foreach (var categoria in Categoria.Todas)
+    {
+        <a asp-action="Index" asp-route-categoria="@categoria" class="btn btn-sm @(categoriaActual == categoria ? "btn-primary" : "btn-outline-primary")">@categoria</a>
+    }
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="card vacio">
+        <i class="bi bi-calendar-x"></i>
+        <h2 class="h4 fw-bold mt-3">No hay eventos @(categoriaActual is null ? "próximos" : $"de la categoría {categoriaActual}")</h2>
+        <p class="text-muted mb-0">Vuelve pronto, ¡se vienen cosas buenas!</p>
+    </div>
+}
+else
+{
+    <div class="row g-4">
+        @foreach (var evento in Model)
+        {
+            var porcentaje = evento.Aforo == 0 ? 0 : evento.EntradasVendidas * 100 / evento.Aforo;
+            <div class="col-sm-6 col-lg-4">
+                <a asp-action="Detalle" asp-route-id="@evento.Id" class="card evento-card h-100 text-decoration-none">
+                    <div class="banner-wrap">
+                        <partial name="_Imagen" model='(evento.ImagenesIds.Cast<int?>().FirstOrDefault(), evento.Nombre, "evento-banner")' />
+                        <div class="fecha-badge">
+                            <span class="dia">@evento.FechaEvento.Day</span>
+                            <span class="mes">@evento.FechaEvento.ToString("MMM", cultura)</span>
+                        </div>
+                        <div class="estado-badge">
+                            @if (evento.EstaAgotado)
+                            {
+                                <span class="badge bg-danger"><i class="bi bi-x-circle-fill"></i> Agotado</span>
+                            }
+                            else if (evento.BajoAforo)
+                            {
+                                <span class="badge bg-warning text-dark"><i class="bi bi-lightning-charge-fill"></i> ¡Últimas entradas!</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-success"><i class="bi bi-check-circle-fill"></i> Disponible</span>
+                            }
+                        </div>
+                        <div class="precio-badge"><i class="bi bi-tag-fill"></i> ₡@evento.Precio.ToString("N0", cultura)</div>
+                    </div>
+                    <div class="card-body p-4">
+                        <span class="badge categoria-badge mb-2">@evento.Categoria</span>
+                        <h2 class="h5 card-title mb-3">@evento.Nombre</h2>
+                        <div class="info-linea"><i class="bi bi-clock-fill"></i> @evento.FechaEvento.ToString("dddd dd 'de' MMMM, hh:mm tt", cultura)</div>
+                        <div class="info-linea mb-3"><i class="bi bi-geo-alt-fill"></i> @evento.Lugar</div>
+                        <div class="ocupacion"><div style="width:@porcentaje%"></div></div>
+                        <div class="ocupacion-texto"><span><i class="bi bi-people-fill"></i> @evento.EntradasDisponibles de @evento.Aforo disponibles</span><span>@porcentaje% vendido</span></div>
+                    </div>
+                </a>
+            </div>
+        }
+    </div>
+}

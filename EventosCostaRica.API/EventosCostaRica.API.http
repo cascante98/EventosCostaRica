@@ -1,0 +1,89 @@
+@Api = https://localhost:7090
+
+### Cartelera publica (sin token)
+GET {{Api}}/api/eventos
+
+### Cartelera filtrada por categoria
+GET {{Api}}/api/eventos?categoria=Concierto
+
+### Detalle y mapa de asientos (publico)
+GET {{Api}}/api/eventos/1/asientos
+
+### Login de asociado: copie el token de la respuesta
+# @name loginAsociado
+POST {{Api}}/api/auth/login
+Content-Type: application/json
+
+{
+  "nombreUsuario": "asociado",
+  "contrasenna": "Asociado123"
+}
+
+###
+@tokenAsociado = {{loginAsociado.response.body.dato.token}}
+
+### Agregar asientos al carrito (POST asincrono)
+POST {{Api}}/api/carrito
+Authorization: Bearer {{tokenAsociado}}
+Content-Type: application/json
+
+{
+  "idEvento": 1,
+  "asientos": ["F1", "F2"]
+}
+
+### Ver carrito
+GET {{Api}}/api/carrito
+Authorization: Bearer {{tokenAsociado}}
+
+### Confirmar compra (transaccion con control de aforo)
+POST {{Api}}/api/carrito/confirmar
+Authorization: Bearer {{tokenAsociado}}
+
+### Historial de ordenes y tickets
+GET {{Api}}/api/ordenes
+Authorization: Bearer {{tokenAsociado}}
+
+### Un asociado NO puede ver el dashboard (403)
+GET {{Api}}/api/dashboard
+Authorization: Bearer {{tokenAsociado}}
+
+### Login de administrador
+# @name loginAdmin
+POST {{Api}}/api/auth/login
+Content-Type: application/json
+
+{
+  "nombreUsuario": "admin",
+  "contrasenna": "Admin123"
+}
+
+###
+@tokenAdmin = {{loginAdmin.response.body.dato.token}}
+
+### Dashboard (GET)
+GET {{Api}}/api/dashboard
+Authorization: Bearer {{tokenAdmin}}
+
+### Resennas pendientes de moderar
+GET {{Api}}/api/resenas?estado=Pendiente
+Authorization: Bearer {{tokenAdmin}}
+
+### Aprobar una resenna (PUT)
+PUT {{Api}}/api/resenas/2/moderar
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{
+  "aprobar": true
+}
+
+### El administrador NO puede comprar (403)
+POST {{Api}}/api/carrito
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{
+  "idEvento": 1,
+  "asientos": ["J1"]
+}

@@ -1,0 +1,40 @@
+@{
+    ViewData["Title"] = "Eventos";
+}
+<div class="page-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <div>
+        <h1 class="page-title"><span class="icono-chip"><i class="bi bi-calendar-event-fill"></i></span> Eventos</h1>
+        <p class="text-muted mb-0">Catálogo de eventos: código, categoría, aforo, imágenes y estado.</p>
+    </div>
+    <button type="button" class="btn btn-primary" id="btnNuevoEvento">
+        <i class="bi bi-plus-lg"></i> Nuevo evento
+    </button>
+</div>
+
+<div id="estadisticas" class="mini-stats"></div>
+
+<div class="card tabla-card">
+    <div class="table-responsive">
+        <table id="tblEvento" class="table table-hover" style="width:100%">
+            <thead>
+                <tr>
+                    <th><i class="bi bi-upc"></i>Código</th>
+                    <th><i class="bi bi-stars"></i>Evento</th>
+                    <th><i class="bi bi-calendar3"></i>Fecha</th>
+                    <th><i class="bi bi-tag"></i>Precio</th>
+                    <th><i class="bi bi-people"></i>Aforo</th>
+                    <th><i class="bi bi-toggle-on"></i>Activo</th>
+                    <th><i class="bi bi-gear"></i>Acciones</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+</div>
+
+<partial name="_FormularioEvento" model="new EventoDto()" />
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/evento.js" asp-append-version="true"></script>
+}

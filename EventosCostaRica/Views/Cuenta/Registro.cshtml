@@ -1,0 +1,68 @@
+@model RegistroDto
+@{
+    ViewData["Title"] = "Registrarse";
+}
+<div class="login-wrap">
+    <div class="login-arte">
+        <span class="brand-logo mb-3"><i class="bi bi-person-plus-fill"></i></span>
+        <h2>Únete a la comunidad de asociados</h2>
+        <p>Crea tu cuenta gratis y empieza a comprar entradas en minutos.</p>
+        <ul>
+            <li><i class="bi bi-grid-3x3-gap-fill"></i> Escoge tus asientos en el mapa</li>
+            <li><i class="bi bi-shield-lock-fill"></i> Compra segura, sin sobreventa</li>
+            <li><i class="bi bi-chat-square-heart-fill"></i> Deja reseñas de los eventos a los que asistes</li>
+        </ul>
+    </div>
+    <div class="login-form">
+        <h1 class="h3 fw-bold mb-1">Crear cuenta</h1>
+        <p class="text-muted mb-4">Completa tus datos para registrarte</p>
+        <form asp-action="Registro" method="post">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
+            <input type="hidden" asp-for="ReturnUrl" />
+            <div class="mb-3">
+                <label asp-for="NombreCompleto" class="form-label"></label>
+                <div class="input-icono">
+                    <i class="bi bi-person-vcard-fill"></i>
+                    <input asp-for="NombreCompleto" class="form-control" autocomplete="name" placeholder="Nombre y apellidos" autofocus />
+                </div>
+                <span asp-validation-for="NombreCompleto" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="NombreUsuario" class="form-label"></label>
+                <div class="input-icono">
+                    <i class="bi bi-at"></i>
+                    <input asp-for="NombreUsuario" class="form-control" autocomplete="username" placeholder="Ej. ana.mora" />
+                </div>
+                <span asp-validation-for="NombreUsuario" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Correo" class="form-label"></label>
+                <div class="input-icono">
+                    <i class="bi bi-envelope-fill"></i>
+                    <input asp-for="Correo" class="form-control" autocomplete="email" placeholder="correo@ejemplo.com" />
+                </div>
+                <span asp-validation-for="Correo" class="text-danger small"></span>
+            </div>
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                    <label asp-for="Contrasenna" class="form-label"></label>
+                    <input asp-for="Contrasenna" class="form-control" autocomplete="new-password" />
+                    <span asp-validation-for="Contrasenna" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="ConfirmarContrasenna" class="form-label"></label>
+                    <input asp-for="ConfirmarContrasenna" class="form-control" autocomplete="new-password" />
+                    <span asp-validation-for="ConfirmarContrasenna" class="text-danger small"></span>
+                </div>
+                <div class="col-12 form-text mt-1">Mínimo 6 caracteres, con al menos una mayúscula, una minúscula y un número.</div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-lg w-100"><i class="bi bi-person-check-fill"></i> Crear mi cuenta</button>
+        </form>
+        <p class="text-center text-muted small mt-4 mb-0">
+            ¿Ya tienes cuenta? <a asp-action="Login" asp-route-returnUrl="@Model.ReturnUrl" class="fw-semibold">Inicia sesión</a>
+        </p>
+    </div>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,38 @@
+@{
+    ViewData["Title"] = "Usuarios";
+}
+<div class="page-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <div>
+        <h1 class="page-title"><span class="icono-chip"><i class="bi bi-people-fill"></i></span> Usuarios</h1>
+        <p class="text-muted mb-0">Usuarios de ASP.NET Identity con su rol, estado y última conexión.</p>
+    </div>
+    <button type="button" class="btn btn-primary" id="btnNuevoUsuario"><i class="bi bi-person-plus-fill"></i> Nuevo usuario</button>
+</div>
+
+<div id="estadisticas" class="mini-stats"></div>
+
+<div class="card tabla-card">
+    <div class="table-responsive">
+        <table id="tblUsuario" class="table table-hover" style="width:100%">
+            <thead>
+                <tr>
+                    <th><i class="bi bi-hash"></i>Código</th>
+                    <th><i class="bi bi-person"></i>Usuario</th>
+                    <th><i class="bi bi-envelope"></i>Correo</th>
+                    <th><i class="bi bi-shield-lock"></i>Rol</th>
+                    <th><i class="bi bi-clock-history"></i>Última conexión</th>
+                    <th><i class="bi bi-toggle-on"></i>Activo</th>
+                    <th><i class="bi bi-gear"></i>Acciones</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+</div>
+
+<partial name="_FormularioUsuario" model="new UsuarioDto()" />
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/usuario.js" asp-append-version="true"></script>
+}

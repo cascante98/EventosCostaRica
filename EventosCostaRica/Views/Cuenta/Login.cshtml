@@ -1,0 +1,54 @@
+@model LoginDto
+@{
+    ViewData["Title"] = "Iniciar sesión";
+}
+<div class="login-wrap">
+    <div class="login-arte">
+        <span class="brand-logo mb-3"><i class="bi bi-ticket-perforated-fill"></i></span>
+        <h2>Vive los mejores eventos de Costa Rica</h2>
+        <p>Conciertos, talleres, charlas y teatro para nuestra comunidad de asociados.</p>
+        <ul>
+            <li><i class="bi bi-calendar2-heart-fill"></i> Explora la cartelera de eventos</li>
+            <li><i class="bi bi-cart-check-fill"></i> Agrega entradas de varios eventos al carrito</li>
+            <li><i class="bi bi-ticket-detailed-fill"></i> Consulta tus compras y tickets</li>
+        </ul>
+    </div>
+    <div class="login-form">
+        <h1 class="h3 fw-bold mb-1">¡Bienvenido! <span>👋</span></h1>
+        <p class="text-muted mb-4">Ingresa con tu usuario o correo</p>
+        @if (Model.ReturnUrl?.StartsWith("/Compra/Asientos", StringComparison.OrdinalIgnoreCase) == true)
+        {
+            <div class="alert alert-info py-2 small"><i class="bi bi-ticket-perforated-fill"></i> Inicie sesión para agregar sus asientos al carrito. Su selección se mantendrá.</div>
+        }
+        <form asp-action="Login" method="post">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
+            <input type="hidden" asp-for="ReturnUrl" />
+            <div class="mb-3">
+                <label asp-for="NombreUsuario" class="form-label">Usuario o correo</label>
+                <div class="input-icono">
+                    <i class="bi bi-person-fill"></i>
+                    <input asp-for="NombreUsuario" class="form-control" autocomplete="username" placeholder="Tu usuario" autofocus />
+                </div>
+                <span asp-validation-for="NombreUsuario" class="text-danger small"></span>
+            </div>
+            <div class="mb-4">
+                <label asp-for="Contrasenna" class="form-label"></label>
+                <div class="input-icono">
+                    <i class="bi bi-lock-fill"></i>
+                    <input asp-for="Contrasenna" class="form-control" autocomplete="current-password" placeholder="••••••••" />
+                </div>
+                <span asp-validation-for="Contrasenna" class="text-danger small"></span>
+            </div>
+            <button type="submit" class="btn btn-primary btn-lg w-100"><i class="bi bi-box-arrow-in-right"></i> Ingresar</button>
+        </form>
+        <p class="text-center text-muted small mt-4 mb-0">
+            ¿No tienes cuenta? <a asp-action="Registro" asp-route-returnUrl="@Model.ReturnUrl" class="fw-semibold">Regístrate como asociado</a>
+        </p>
+        <p class="text-center small mt-2 mb-0">
+            <a asp-controller="Home" asp-action="Index"><i class="bi bi-calendar2-week"></i> Ver la cartelera sin iniciar sesión</a>
+        </p>
+    </div>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

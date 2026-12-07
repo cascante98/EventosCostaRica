@@ -1,0 +1,11 @@
+<Project>
+  <!--
+    Configuracion comun para todos los proyectos de la solucion.
+    NU1902/NU1903: avisos de NuGet sobre vulnerabilidades conocidas en paquetes (AutoMapper 16.2.0, el mismo
+    que usa el repositorio del curso). Se ocultan porque la consola de Visual Studio (Add-Migration) los trata
+    como error y detiene el comando. No afectan la compilacion ni el funcionamiento de la aplicacion.
+  -->
+  <PropertyGroup>
+    <NoWarn>$(NoWarn);NU1902;NU1903</NoWarn>
+  </PropertyGroup>
+</Project>
